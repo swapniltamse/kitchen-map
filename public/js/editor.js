@@ -1,16 +1,21 @@
 // editor.js — BROWSER edit mode: upload photo, draw/move/resize/delete hotspots, annotate.
+// Handlers always read live state via getState() so quiet field edits are never clobbered
+// by a later structural change. Field edits persist silently (no DOM teardown mid-typing);
+// only structural changes (add/remove/move/resize/wall) trigger a re-render.
 import { addWall, addHotspot, updateHotspot, removeHotspot, removeWall } from './model.js';
 import { putImage, getImageUrl } from './store.js';
 import { rectToPercent, clampPercent } from './geom.js';
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 let _imgSeq = 0;
+let pendingFocus = null; // hotspot id whose name field to focus after the next render
 
-export async function renderEditor(root, state, setState) {
+export async function renderEditor(root, getState, setState) {
+  const state = getState();
   root.innerHTML = `
     <section class="hero"><h1>Edit: ${esc(state.kitchen.name || 'My Kitchen')}</h1>
-      <p class="lede">Add a wall photo, then drag on it to draw a box over each cabinet.</p>
-      <p class="drawing-hint">Draw a box on the photo, then fill in what lives in that cabinet below it.</p>
+      <p class="lede">Add a wall photo, then add a cabinet and write what lives inside.</p>
+      <p class="drawing-hint">Tap "Add a cabinet" under a photo, then write what lives inside. You can also drag on the photo to draw a box.</p>
       <div class="edit-actions">
         <label class="btn">Add wall photo<input type="file" id="add-photo" accept="image/*" hidden /></label>
         <button class="btn" id="rename-kitchen">Rename kitchen</button>
@@ -19,8 +24,8 @@ export async function renderEditor(root, state, setState) {
     <div id="edit-walls"></div>`;
 
   root.querySelector('#rename-kitchen').addEventListener('click', () => {
-    const name = prompt('Kitchen name', state.kitchen.name || 'My Kitchen');
-    if (name != null) { const s = JSON.parse(JSON.stringify(state)); s.kitchen.name = name; setState(s); }
+    const name = prompt('Kitchen name', getState().kitchen.name || 'My Kitchen');
+    if (name != null) { const s = JSON.parse(JSON.stringify(getState())); s.kitchen.name = name; setState(s); }
   });
 
   root.querySelector('#add-photo').addEventListener('change', async (e) => {
@@ -29,13 +34,21 @@ export async function renderEditor(root, state, setState) {
     const ratio = await imageRatio(file);
     const imageId = 'img_' + (++_imgSeq) + '_' + file.size + '_' + file.lastModified;
     await putImage(imageId, file);
-    const { kitchen } = addWall(state, { label: 'Wall ' + (state.kitchen.walls.length + 1), imageId, ratio });
+    const cur = getState();
+    const { kitchen } = addWall(cur, { label: 'Wall ' + (cur.kitchen.walls.length + 1), imageId, ratio });
     setState(kitchen);
   });
 
   const wallsEl = root.querySelector('#edit-walls');
   for (const wall of state.kitchen.walls) {
-    wallsEl.appendChild(await renderWallEditor(wall, state, setState));
+    wallsEl.appendChild(await renderWallEditor(wall, getState, setState));
+  }
+
+  // After a render, focus the name field of a just-added cabinet so labeling is obvious.
+  if (pendingFocus) {
+    const el = root.querySelector('[data-hs="' + pendingFocus + '"] .f-name');
+    pendingFocus = null;
+    if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   }
 }
 
@@ -49,7 +62,7 @@ function imageRatio(file) {
   });
 }
 
-async function renderWallEditor(wall, state, setState) {
+async function renderWallEditor(wall, getState, setState) {
   const box = document.createElement('div');
   box.className = 'editor-wall';
   const url = wall.imageId ? await getImageUrl(wall.imageId) : null;
@@ -59,20 +72,29 @@ async function renderWallEditor(wall, state, setState) {
     <div class="editor-frame" style="--ar:${esc(wall.ratio || '4 / 3')}">
       ${url ? `<img src="${url}" alt="${esc(wall.label)}" draggable="false" />` : ''}
     </div>
+    <div class="wall-tools"><button class="btn add-cabinet" type="button">+ Add a cabinet</button>
+      <span class="muted wall-tools-hint">or drag on the photo to draw a box</span></div>
     <div class="edit-panels"></div>`;
 
   const frame = box.querySelector('.editor-frame');
   const panels = box.querySelector('.edit-panels');
 
-  box.querySelector('.wall-label').addEventListener('change', (e) => {
-    setState(updateWallLabel(state, wall.id, e.target.value));
-  });
-  box.querySelector('.del-wall').addEventListener('click', () => {
-    if (confirm('Delete this wall and its cabinets?')) setState(removeWall(state, wall.id));
+  box.querySelector('.add-cabinet').addEventListener('click', () => {
+    const { kitchen, hotspot } = addHotspot(getState(), wall.id, { x: 35, y: 35, w: 30, h: 25 });
+    pendingFocus = hotspot.id;
+    setState(kitchen);
   });
 
-  for (const h of wall.hotspots) frame.appendChild(hotspotEl(h, wall, state, setState));
-  for (const h of wall.hotspots) panels.appendChild(panelEl(h, wall, state, setState));
+  // Wall label persists quietly so typing is not interrupted by a re-render.
+  box.querySelector('.wall-label').addEventListener('change', (e) => {
+    setState(updateWallLabel(getState(), wall.id, e.target.value), { silent: true });
+  });
+  box.querySelector('.del-wall').addEventListener('click', () => {
+    if (confirm('Delete this wall and its cabinets?')) setState(removeWall(getState(), wall.id));
+  });
+
+  for (const h of wall.hotspots) frame.appendChild(hotspotEl(h, wall, getState, setState));
+  for (const h of wall.hotspots) panels.appendChild(panelEl(h, wall, getState, setState));
 
   // Draw a new hotspot by dragging on the photo
   frame.addEventListener('pointerdown', (e) => {
@@ -99,7 +121,8 @@ async function renderWallEditor(wall, state, setState) {
       const pct = clampPercent(rectToPercent(
         { left: g.left - rect.left, top: g.top - rect.top, width: g.width, height: g.height },
         { width: rect.width, height: rect.height }));
-      const { kitchen } = addHotspot(state, wall.id, pct);
+      const { kitchen, hotspot } = addHotspot(getState(), wall.id, pct);
+      pendingFocus = hotspot.id;
       setState(kitchen);
     };
     frame.addEventListener('pointermove', move);
@@ -109,7 +132,7 @@ async function renderWallEditor(wall, state, setState) {
   return box;
 }
 
-function hotspotEl(h, wall, state, setState) {
+function hotspotEl(h, wall, getState, setState) {
   const el = document.createElement('div');
   el.className = 'edit-hot';
   el.style.left = h.x + '%'; el.style.top = h.y + '%'; el.style.width = h.w + '%'; el.style.height = h.h + '%';
@@ -132,7 +155,7 @@ function hotspotEl(h, wall, state, setState) {
     const up = () => {
       el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up);
       const c = clampPercent({ x: parseFloat(el.style.left), y: parseFloat(el.style.top), w: h.w, h: h.h });
-      setState(updateHotspot(state, wall.id, h.id, { x: c.x, y: c.y }));
+      setState(updateHotspot(getState(), wall.id, h.id, { x: c.x, y: c.y }));
     };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
   });
@@ -150,7 +173,7 @@ function hotspotEl(h, wall, state, setState) {
     const up = () => {
       el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up);
       const c = clampPercent({ x: h.x, y: h.y, w: parseFloat(el.style.width), h: parseFloat(el.style.height) });
-      setState(updateHotspot(state, wall.id, h.id, { w: c.w, h: c.h }));
+      setState(updateHotspot(getState(), wall.id, h.id, { w: c.w, h: c.h }));
     };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
   });
@@ -158,9 +181,10 @@ function hotspotEl(h, wall, state, setState) {
   return el;
 }
 
-function panelEl(h, wall, state, setState) {
+function panelEl(h, wall, getState, setState) {
   const p = document.createElement('div');
   p.className = 'edit-panel';
+  p.dataset.hs = h.id;
   p.innerHTML = `
     <strong>Cabinet ${esc(h.badge)}</strong>
     <label>Name<input class="f-name" value="${esc(h.name)}" placeholder="e.g. Spice cabinet" /></label>
@@ -168,14 +192,18 @@ function panelEl(h, wall, state, setState) {
     <label>Tips (one per line)<textarea class="f-tips" rows="2">${esc((h.tips || []).join('\n'))}</textarea></label>
     <label>Cleanup note<input class="f-cleanup" value="${esc(h.cleanup)}" /></label>
     <button class="btn danger f-del">Delete cabinet ${esc(h.badge)}</button>`;
-  const save = () => setState(updateHotspot(state, wall.id, h.id, {
+  // Field edits persist quietly (no re-render), reading live state so nothing is clobbered.
+  const save = () => setState(updateHotspot(getState(), wall.id, h.id, {
     name: p.querySelector('.f-name').value,
     lives: splitLines(p.querySelector('.f-lives').value),
     tips: splitLines(p.querySelector('.f-tips').value),
     cleanup: p.querySelector('.f-cleanup').value,
-  }));
-  p.querySelectorAll('.f-name, .f-lives, .f-tips, .f-cleanup').forEach((el) => el.addEventListener('change', save));
-  p.querySelector('.f-del').addEventListener('click', () => setState(removeHotspot(state, wall.id, h.id)));
+  }), { silent: true });
+  p.querySelectorAll('.f-name, .f-lives, .f-tips, .f-cleanup').forEach((el) => {
+    el.addEventListener('change', save);
+    el.addEventListener('input', save);
+  });
+  p.querySelector('.f-del').addEventListener('click', () => setState(removeHotspot(getState(), wall.id, h.id)));
   return p;
 }
 

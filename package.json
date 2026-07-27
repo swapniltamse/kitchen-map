@@ -6,7 +6,8 @@
   "type": "module",
   "description": "Local-first, open-source tool to map your kitchen: photograph your walls, label your cabinets, find anything.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "test:e2e": "node tests/editor.e2e.mjs"
   },
   "devDependencies": {
     "playwright": "^1.62.0"

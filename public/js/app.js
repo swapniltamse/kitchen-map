@@ -8,12 +8,17 @@ const app = document.getElementById('app');
 let state = loadKitchen();
 
 export function getState() { return state; }
-export function setState(next) { state = next; saveKitchen(state); render(); }
+// opts.silent persists without re-rendering (used for field edits so typing is not interrupted).
+export function setState(next, opts) {
+  state = next;
+  saveKitchen(state);
+  if (!(opts && opts.silent)) render();
+}
 
 function render() {
   const mode = document.body.getAttribute('data-mode');
   app.innerHTML = '';
-  if (mode === 'edit') renderEditor(app, state, setState);
+  if (mode === 'edit') renderEditor(app, getState, setState);
   else renderViewer(app, state);
 }
 
