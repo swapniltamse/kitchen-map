@@ -109,7 +109,7 @@ function scoreEntry(label, terms) {
       if (t.length < 3) continue; // don't fuzzy-match tiny tokens
       for (const lt of labelTokens) {
         if (lt.startsWith(t) || t.startsWith(lt)) { score = Math.max(score, 60); continue; }
-        const tol = t.length <= 4 ? 1 : 2;
+        const tol = t.length <= 5 ? 1 : 2;
         const d = lev(t, lt);
         if (d <= tol) score = Math.max(score, 55 - d * 5);
       }
