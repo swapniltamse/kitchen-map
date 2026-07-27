@@ -96,15 +96,18 @@ async function renderWallEditor(wall, getState, setState) {
   for (const h of wall.hotspots) frame.appendChild(hotspotEl(h, wall, getState, setState));
   for (const h of wall.hotspots) panels.appendChild(panelEl(h, wall, getState, setState));
 
-  // Draw a new hotspot by dragging on the photo
+  // Draw a new hotspot by dragging on the photo (works for mouse, touch, and pen).
   frame.addEventListener('pointerdown', (e) => {
     if (e.target !== frame && e.target.tagName !== 'IMG') return;
+    if (e.button && e.button !== 0) return; // ignore right/middle click
+    e.preventDefault(); // stop touch scroll, image drag, and long-press menu
     const rect = frame.getBoundingClientRect();
     const startX = e.clientX - rect.left, startY = e.clientY - rect.top;
     const ghost = document.createElement('div');
     ghost.className = 'edit-hot';
+    ghost.style.left = startX + 'px'; ghost.style.top = startY + 'px'; ghost.style.width = '0px'; ghost.style.height = '0px';
     frame.appendChild(ghost);
-    frame.setPointerCapture(e.pointerId);
+    try { frame.setPointerCapture(e.pointerId); } catch (err) {}
     const move = (ev) => {
       const cx = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
       const cy = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
@@ -112,12 +115,14 @@ async function renderWallEditor(wall, getState, setState) {
       ghost.style.left = left + 'px'; ghost.style.top = top + 'px';
       ghost.style.width = Math.abs(cx - startX) + 'px'; ghost.style.height = Math.abs(cy - startY) + 'px';
     };
-    const up = () => {
+    const finish = (commit) => {
       frame.removeEventListener('pointermove', move);
       frame.removeEventListener('pointerup', up);
+      frame.removeEventListener('pointercancel', cancel);
       const g = ghost.getBoundingClientRect();
       ghost.remove();
-      if (g.width < 8 || g.height < 8) return;
+      if (!commit) return;
+      if (g.width < 6 || g.height < 6) return; // treated as a tap, not a draw
       const pct = clampPercent(rectToPercent(
         { left: g.left - rect.left, top: g.top - rect.top, width: g.width, height: g.height },
         { width: rect.width, height: rect.height }));
@@ -125,8 +130,11 @@ async function renderWallEditor(wall, getState, setState) {
       pendingFocus = hotspot.id;
       setState(kitchen);
     };
+    const up = () => finish(true);
+    const cancel = () => finish(false);
     frame.addEventListener('pointermove', move);
     frame.addEventListener('pointerup', up);
+    frame.addEventListener('pointercancel', cancel);
   });
 
   return box;

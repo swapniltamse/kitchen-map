@@ -1,7 +1,7 @@
-// Service worker: cache the app shell so Kitchen Map opens instantly and works
-// offline on a counter phone. Kitchen data lives in localStorage + IndexedDB,
-// so once the shell is cached the whole app runs with no network.
-const CACHE = 'kitchen-map-v1';
+// Service worker: network-first so the app always updates when online, with a cache
+// fallback so it still opens offline on a counter phone. Kitchen data lives in
+// localStorage + IndexedDB, independent of this cache.
+const CACHE = 'kitchen-map-v2';
 const CORE = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/model.js', 'js/geom.js', 'js/search.js', 'js/sitegen.js',
@@ -21,14 +21,17 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Network-first: fetch fresh, update the cache, fall back to cache only when offline.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   e.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => { try { c.put(req, copy); } catch (err) {} });
-      return res;
-    }).catch(() => cached))
+    fetch(req)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => { try { c.put(req, copy); } catch (err) {} });
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });
