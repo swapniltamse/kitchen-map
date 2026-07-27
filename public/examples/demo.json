@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kitchen": {
+    "name": "Example Kitchen",
+    "walls": [
+      {
+        "id": "wall_1",
+        "label": "Cooking wall",
+        "imageId": "img_1",
+        "ratio": "4 / 3",
+        "hotspots": [
+          {
+            "id": "hs_1",
+            "badge": "1",
+            "name": "Spice cabinet",
+            "x": 8,
+            "y": 10,
+            "w": 34,
+            "h": 30,
+            "lives": [
+              "Turmeric",
+              "Cumin",
+              "Chili powder",
+              "Garam masala"
+            ],
+            "tips": [
+              "Keep the everyday spices nearest the stove."
+            ],
+            "cleanup": "Wipe the shelf edge monthly."
+          },
+          {
+            "id": "hs_2",
+            "badge": "2",
+            "name": "Oils and everyday",
+            "x": 52,
+            "y": 12,
+            "w": 34,
+            "h": 28,
+            "lives": [
+              "Cooking oil",
+              "Salt",
+              "Ghee"
+            ],
+            "tips": [],
+            "cleanup": ""
+          }
+        ]
+      },
+      {
+        "id": "wall_2",
+        "label": "Pantry",
+        "imageId": "img_2",
+        "ratio": "4 / 3",
+        "hotspots": [
+          {
+            "id": "hs_3",
+            "badge": "3",
+            "name": "Dal and grains",
+            "x": 10,
+            "y": 12,
+            "w": 36,
+            "h": 60,
+            "lives": [
+              "Toor dal",
+              "Moong dal",
+              "Rice",
+              "Atta"
+            ],
+            "tips": [
+              "Decant into airtight jars the day you buy them."
+            ],
+            "cleanup": "Line shelves so spills lift out."
+          },
+          {
+            "id": "hs_4",
+            "badge": "4",
+            "name": "Snacks",
+            "x": 54,
+            "y": 14,
+            "w": 34,
+            "h": 40,
+            "lives": [
+              "Poha",
+              "Murmura",
+              "Biscuits"
+            ],
+            "tips": [],
+            "cleanup": ""
+          }
+        ]
+      }
+    ],
+    "restock": []
+  },
+  "images": {
+    "img_1": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNjAwIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgZmlsbD0iI2YzZWNkZCIvPjx0ZXh0IHg9IjI0IiB5PSI0NCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiM4YTdmNzAiPkNvb2tpbmcgd2FsbCAoZXhhbXBsZSk8L3RleHQ+PHJlY3QgeD0iNiUiIHk9IjglIiB3aWR0aD0iMzYlIiBoZWlnaHQ9IjM0JSIgZmlsbD0iI2U5ZTJkMyIgc3Ryb2tlPSIjYzliZGEzIiBzdHJva2Utd2lkdGg9IjQiIHJ4PSIxMCIvPjxyZWN0IHg9IjUwJSIgeT0iMTAlIiB3aWR0aD0iMzglIiBoZWlnaHQ9IjMyJSIgZmlsbD0iI2U5ZTJkMyIgc3Ryb2tlPSIjYzliZGEzIiBzdHJva2Utd2lkdGg9IjQiIHJ4PSIxMCIvPjwvc3ZnPg==",
+    "img_2": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNjAwIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgZmlsbD0iI2YzZWNkZCIvPjx0ZXh0IHg9IjI0IiB5PSI0NCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiM4YTdmNzAiPlBhbnRyeSAoZXhhbXBsZSk8L3RleHQ+PHJlY3QgeD0iOCUiIHk9IjEwJSIgd2lkdGg9IjQwJSIgaGVpZ2h0PSI2NCUiIGZpbGw9IiNlOWUyZDMiIHN0cm9rZT0iI2M5YmRhMyIgc3Ryb2tlLXdpZHRoPSI0IiByeD0iMTAiLz48cmVjdCB4PSI1MiUiIHk9IjEyJSIgd2lkdGg9IjM4JSIgaGVpZ2h0PSI0NCUiIGZpbGw9IiNlOWUyZDMiIHN0cm9rZT0iI2M5YmRhMyIgc3Ryb2tlLXdpZHRoPSI0IiByeD0iMTAiLz48L3N2Zz4="
+  }
+}

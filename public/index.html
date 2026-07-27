@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Kitchen Map</title>
+  <meta name="description" content="Map your kitchen: photograph your walls, label your cabinets, find anything. Private and local to your device." />
+  <meta name="theme-color" content="#f7f2e9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-mode="view">
+  <div class="topbar">
+    <div class="brand">Kitchen <span>Map</span></div>
+    <div class="topbar-actions">
+      <button class="ctl primary" id="mode-btn">Edit my kitchen</button>
+      <button class="ctl" id="data-btn">Data</button>
+      <div class="ctl-group" role="group" aria-label="Text size">
+        <button class="ctl" id="text-smaller" title="Smaller text">A&minus;</button>
+        <button class="ctl" id="text-bigger" title="Larger text">A+</button>
+      </div>
+      <button class="ctl" id="legible-btn" title="High-legibility font">Legible</button>
+      <button class="ctl" id="theme-btn" title="Light or dark">Dark</button>
+    </div>
+  </div>
+
+  <main id="app"></main>
+
+  <dialog id="data-dialog">
+    <form method="dialog" class="data-menu">
+      <h3>Your kitchen</h3>
+      <p class="muted">Everything stays on this device. Nothing is uploaded. These are your backups.</p>
+      <button class="menu-item" id="export-btn" type="button">Export a backup file</button>
+      <button class="menu-item" id="import-btn" type="button">Import a backup file</button>
+      <button class="menu-item" id="download-btn" type="button">Download my kitchen as a website</button>
+      <button class="menu-item" id="example-btn" type="button">Load the example kitchen</button>
+      <button class="menu-item danger" id="reset-btn" type="button">Start over (delete everything)</button>
+      <input type="file" id="import-file" accept="application/json" hidden />
+      <button class="menu-close" value="close">Close</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
