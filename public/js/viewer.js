@@ -17,7 +17,10 @@ export async function renderViewer(root, state) {
       <p class="lede">Tap a cabinet on a wall, or search for anything.</p></section>
     <section class="finder">
       <h2>Where does it live?</h2>
-      <input id="find" type="search" placeholder="Search an ingredient or tool..." aria-label="Search" autocomplete="off" />
+      <div class="finder-input">
+        <input id="find" type="search" placeholder="Search an ingredient or tool..." aria-label="Search" autocomplete="off" autofocus />
+        <button id="mic-btn" type="button" class="mic-btn" title="Search by voice" aria-label="Search by voice" hidden>&#127908;</button>
+      </div>
       <ul id="results"></ul>
     </section>
     <div id="walls"></div>
@@ -74,6 +77,31 @@ export async function renderViewer(root, state) {
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
   });
+
+  // Ready to search the moment the page loads (for the counter phone).
+  try { find.focus({ preventScroll: true }); } catch (e) { find.focus(); }
+
+  // Voice search: tap the mic and say it, hands-free in a pinch.
+  const micBtn = root.querySelector('#mic-btn');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (micBtn && SR) {
+    micBtn.hidden = false;
+    const rec = new SR();
+    rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+    let listening = false;
+    micBtn.addEventListener('click', () => {
+      if (listening) { try { rec.stop(); } catch (e) {} return; }
+      try { rec.start(); } catch (e) {}
+    });
+    rec.onstart = () => { listening = true; micBtn.classList.add('listening'); };
+    rec.onend = () => { listening = false; micBtn.classList.remove('listening'); };
+    rec.onerror = () => { listening = false; micBtn.classList.remove('listening'); };
+    rec.onresult = (e) => {
+      let text = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+      text = text.replace(/[.?!]+$/, '').trim();
+      if (text) { find.value = text; find.dispatchEvent(new Event('input')); }
+    };
+  }
 
   renderRestock(root);
 }

@@ -67,3 +67,8 @@ updMode();
 
 wireDataMenu({ getState, setState });
 render();
+
+// Installable, offline counter app.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}

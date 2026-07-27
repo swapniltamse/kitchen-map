@@ -67,7 +67,12 @@ main { max-width: 900px; margin: 0 auto; padding: 0 22px 130px; }
 /* Search */
 .finder { margin: 26px 0 8px; padding: 20px; background: var(--focus-bg); border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: var(--shadow); }
 .finder h2 { font-family: var(--display); font-weight: 600; font-size: 19px; margin: 0 0 12px; }
-#find { width: 100%; font-family: var(--reading); font-size: 18px; padding: 14px 16px; border: 1.5px solid var(--line-strong); background: var(--paper-2); color: var(--ink); border-radius: 12px; outline: none; }
+.finder-input { display: flex; gap: 8px; align-items: center; }
+#find { flex: 1; width: 100%; font-family: var(--reading); font-size: 18px; padding: 14px 16px; border: 1.5px solid var(--line-strong); background: var(--paper-2); color: var(--ink); border-radius: 12px; outline: none; }
+.mic-btn { flex-shrink: 0; width: 52px; height: 52px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--paper-2); color: var(--accent); font-size: 22px; cursor: pointer; line-height: 1; }
+.mic-btn:hover { border-color: var(--accent); }
+.mic-btn.listening { background: var(--accent); color: #fff; border-color: var(--accent); animation: micpulse 1.2s ease-in-out infinite; }
+@keyframes micpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(124,106,60,.4); } 50% { box-shadow: 0 0 0 8px rgba(124,106,60,0); } }
 #find:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,106,60,.15); }
 #results { margin: 14px 0 0; list-style: none; padding: 0; }
 #results li + li { border-top: 1px solid var(--line); }
