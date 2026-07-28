@@ -78,13 +78,32 @@
             "x": 54,
             "y": 14,
             "w": 34,
-            "h": 40,
+            "h": 24,
             "lives": [
               "Poha",
               "Murmura",
               "Biscuits"
             ],
             "tips": [],
+            "cleanup": ""
+          },
+          {
+            "id": "hs_5",
+            "badge": "5",
+            "name": "Chai corner",
+            "x": 54,
+            "y": 44,
+            "w": 34,
+            "h": 28,
+            "lives": [
+              "Tea",
+              "Sugar",
+              "Cardamom",
+              "Ginger"
+            ],
+            "tips": [
+              "Everything for a cup of chai in one place."
+            ],
             "cleanup": ""
           }
         ]

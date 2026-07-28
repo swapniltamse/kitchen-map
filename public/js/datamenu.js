@@ -65,6 +65,7 @@ async function buildEmbeddedViewer() {
   var data = JSON.parse(document.getElementById('kmdata').textContent);
   var IMAGES = data.images || {};
   function getImageUrl(id){ return Promise.resolve(IMAGES[id] || null); }
+  var smart = {}; // downloaded offline site uses keyword search only; smart stays off
   ${strip(search)}
   ${strip(viewer)}
   renderViewer(document.getElementById('app'), data);

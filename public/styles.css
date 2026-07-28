@@ -73,6 +73,10 @@ main { max-width: 900px; margin: 0 auto; padding: 0 22px 130px; }
 .mic-btn:hover { border-color: var(--accent); }
 .mic-btn.listening { background: var(--accent); color: #fff; border-color: var(--accent); animation: micpulse 1.2s ease-in-out infinite; }
 @keyframes micpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(124,106,60,.4); } 50% { box-shadow: 0 0 0 8px rgba(124,106,60,0); } }
+.smart-toggle { display: flex; align-items: center; gap: 8px; margin: 12px 2px 0; font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--ink-soft); cursor: pointer; flex-wrap: wrap; }
+.smart-toggle .muted { font-weight: 400; }
+.smart-toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+.smart-status { font-size: 13px; color: var(--accent); margin: 6px 2px 0; min-height: 16px; }
 #find:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,106,60,.15); }
 #results { margin: 14px 0 0; list-style: none; padding: 0; }
 #results li + li { border-top: 1px solid var(--line); }

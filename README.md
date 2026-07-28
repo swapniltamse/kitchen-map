@@ -14,10 +14,21 @@ Everything lives in your own browser. Photos are stored on your device (IndexedD
 
 - Add wall photos and draw a labeled box over each cabinet.
 - Write what lives in each cabinet, plus tips and a cleanup note.
-- Search across everything: "where does it live?"
+- Search across everything: "where does it live?" It is forgiving, so "haldi" finds turmeric and a typo still works.
+- Optional Smart search: turn it on and it finds cabinets by meaning, so "stuff for making chai" finds your tea shelf. See below.
 - Keep a restock list.
 - Adjust text size, switch to a high-legibility font, dark mode, and it respects reduced-motion.
 - Export a backup file, import it on another device, or download your whole kitchen as a single self-contained web page you can open offline.
+
+## Smart search (optional, on-device, free)
+
+Turn on "Smart search" under the search box and it finds cabinets by meaning, not just words. Ask "what do I fry things in" and it points you to the oil and ghee, even if you never used those words in your labels.
+
+It works using open weights, fully on your device:
+- The first time you enable it, the browser downloads a small open-source embedding model (all-MiniLM-L6-v2, about 25 MB) via transformers.js, from a public CDN and Hugging Face.
+- After that it is cached, works offline, and runs entirely in your browser. Your kitchen is never sent to any server, and there is no API key and no per-search cost.
+
+It is opt-in so the app stays instant for everyone who does not want the download. Regular search (with synonyms and typo tolerance) is always on and needs nothing.
 
 ## Run it yourself
 

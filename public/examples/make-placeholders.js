@@ -20,7 +20,8 @@ const demo = {
       ]},
       { id: 'wall_2', label: 'Pantry', imageId: 'img_2', ratio: '4 / 3', hotspots: [
         { id: 'hs_3', badge: '3', name: 'Dal and grains', x: 10, y: 12, w: 36, h: 60, lives: ['Toor dal', 'Moong dal', 'Rice', 'Atta'], tips: ['Decant into airtight jars the day you buy them.'], cleanup: 'Line shelves so spills lift out.' },
-        { id: 'hs_4', badge: '4', name: 'Snacks', x: 54, y: 14, w: 34, h: 40, lives: ['Poha', 'Murmura', 'Biscuits'], tips: [], cleanup: '' },
+        { id: 'hs_4', badge: '4', name: 'Snacks', x: 54, y: 14, w: 34, h: 24, lives: ['Poha', 'Murmura', 'Biscuits'], tips: [], cleanup: '' },
+        { id: 'hs_5', badge: '5', name: 'Chai corner', x: 54, y: 44, w: 34, h: 28, lives: ['Tea', 'Sugar', 'Cardamom', 'Ginger'], tips: ['Everything for a cup of chai in one place.'], cleanup: '' },
       ]},
     ],
     restock: [],

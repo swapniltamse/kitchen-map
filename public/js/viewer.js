@@ -1,6 +1,7 @@
 // viewer.js — BROWSER view mode: map, cabinet cards, search, restock.
 import { getImageUrl } from './store.js';
 import { buildIndex, query } from './search.js';
+import * as smart from './smartsearch.js';
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -21,6 +22,8 @@ export async function renderViewer(root, state) {
         <input id="find" type="search" placeholder="Search an ingredient or tool..." aria-label="Search" autocomplete="off" autofocus />
         <button id="mic-btn" type="button" class="mic-btn" title="Search by voice" aria-label="Search by voice" hidden>&#127908;</button>
       </div>
+      <label class="smart-toggle"><input type="checkbox" id="smart-chk" /> <span>Smart search</span> <span class="muted">finds by meaning, downloads a small model once</span></label>
+      <div id="smart-status" class="smart-status" role="status"></div>
       <ul id="results"></ul>
     </section>
     <div id="walls"></div>
@@ -66,8 +69,10 @@ export async function renderViewer(root, state) {
 
   const find = root.querySelector('#find');
   const results = root.querySelector('#results');
-  find.addEventListener('input', () => {
-    const rs = query(index, find.value);
+  const smartChk = root.querySelector('#smart-chk');
+  const smartStatus = root.querySelector('#smart-status');
+
+  function renderList(rs) {
     results.innerHTML = rs.map((r) => `<li><a href="#cab-${esc(r.hotspotId)}" data-open="${esc(r.hotspotId)}">
       <span class="res-badge">${esc(r.badge)}</span> <strong>${esc(r.label)}</strong>
       <span class="muted">${esc(r.cabinetName)} &middot; ${esc(r.wallLabel)}</span></a></li>`).join('');
@@ -76,7 +81,58 @@ export async function renderViewer(root, state) {
       const el = document.getElementById('cab-' + a.getAttribute('data-open'));
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
+  }
+
+  let smartOn = false;
+  let smartReady = false;
+  let debounce = null;
+
+  async function runSmart(q) {
+    try {
+      const scored = await smart.semanticRank(index, q);
+      renderList(smart.mergeHybrid(scored, query(index, q), 0.28));
+    } catch (e) {
+      renderList(query(index, q)); // fall back to keyword on any error
+    }
+  }
+
+  find.addEventListener('input', () => {
+    const q = find.value.trim();
+    if (!q) { results.innerHTML = ''; return; }
+    if (smartOn && smartReady) {
+      clearTimeout(debounce);
+      debounce = setTimeout(() => runSmart(q), 250);
+    } else {
+      renderList(query(index, q));
+    }
   });
+
+  // Smart search: opt-in, on-device semantic search using open weights.
+  try { smartOn = localStorage.getItem('km_smart') === '1'; } catch (e) {}
+  smartChk.checked = smartOn;
+  async function enableSmart() {
+    try {
+      await smart.ensureModel((m) => { smartStatus.textContent = m; });
+      smartStatus.textContent = 'Preparing your cabinets...';
+      await smart.precompute(index.map((e) => e.label), (d, t) => {
+        smartStatus.textContent = 'Preparing your cabinets (' + d + '/' + t + ')...';
+      });
+      smartReady = true;
+      smartStatus.textContent = 'Smart search is on. Ask by meaning, like "stuff for making chai".';
+      if (find.value.trim()) runSmart(find.value.trim());
+    } catch (e) {
+      smartStatus.textContent = 'Could not load the model. Using regular search.';
+      smartOn = false; smartChk.checked = false;
+      try { localStorage.setItem('km_smart', '0'); } catch (err) {}
+    }
+  }
+  smartChk.addEventListener('change', () => {
+    smartOn = smartChk.checked;
+    try { localStorage.setItem('km_smart', smartOn ? '1' : '0'); } catch (e) {}
+    if (smartOn) { enableSmart(); }
+    else { smartReady = false; smartStatus.textContent = ''; if (find.value.trim()) renderList(query(index, find.value.trim())); }
+  });
+  if (smartOn) enableSmart();
 
   // Ready to search the moment the page loads (for the counter phone).
   try { find.focus({ preventScroll: true }); } catch (e) { find.focus(); }
