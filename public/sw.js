@@ -1,11 +1,13 @@
 // Service worker: network-first so the app always updates when online, with a cache
 // fallback so it still opens offline on a counter phone. Kitchen data lives in
 // localStorage + IndexedDB, independent of this cache.
-const CACHE = 'kitchen-map-v3';
+const CACHE = 'kitchen-map-v4';
 const CORE = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/model.js', 'js/geom.js', 'js/search.js', 'js/sitegen.js',
   'js/store.js', 'js/viewer.js', 'js/editor.js', 'js/datamenu.js', 'js/smartsearch.js',
+  'js/readahead.js', 'js/speaktext.js', 'js/recents.js', 'js/bulkadd.js',
+  'js/templates.js', 'js/printables.js',
   'examples/demo.json', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

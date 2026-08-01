@@ -3,6 +3,7 @@ import { loadKitchen, saveKitchen } from './store.js';
 import { renderViewer } from './viewer.js';
 import { renderEditor } from './editor.js';
 import { wireDataMenu } from './datamenu.js';
+import { buildPrintableDocument } from './printables.js';
 
 const app = document.getElementById('app');
 let state = loadKitchen();
@@ -64,6 +65,47 @@ modeBtn.addEventListener('click', () => {
   updMode(); render();
 });
 updMode();
+
+// Cook mode: a big, calm, read-only view for the counter phone. It is view mode
+// plus a body class the CSS enlarges; read-aloud auto-speaks in the viewer.
+const cookBtn = document.getElementById('cook-btn');
+function updCook() {
+  const on = document.body.classList.contains('cook');
+  cookBtn.classList.toggle('on', on);
+  cookBtn.textContent = on ? 'Exit cook mode' : 'Cook mode';
+}
+if (pref('km_cook', '') === '1') { document.body.classList.add('cook'); document.body.setAttribute('data-mode', 'view'); }
+updCook(); updMode();
+cookBtn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('cook');
+  setPref('km_cook', on ? '1' : '0');
+  if (on) { document.body.setAttribute('data-mode', 'view'); updMode(); }
+  updCook(); render();
+});
+
+// Focus mode: show one cabinet at a time (accordion in the viewer).
+const focusBtn = document.getElementById('focus-btn');
+function updFocus() { focusBtn.classList.toggle('on', document.documentElement.getAttribute('data-focus') === 'on'); }
+if (pref('km_focus', '') === '1') document.documentElement.setAttribute('data-focus', 'on');
+updFocus();
+focusBtn.addEventListener('click', () => {
+  const on = document.documentElement.getAttribute('data-focus') === 'on';
+  if (on) document.documentElement.removeAttribute('data-focus'); else document.documentElement.setAttribute('data-focus', 'on');
+  setPref('km_focus', on ? '0' : '1'); updFocus(); render();
+});
+
+// Print: a one-page "where everything lives" sheet plus cut-out shelf labels.
+const printBtn = document.getElementById('print-btn');
+printBtn.addEventListener('click', () => {
+  const doc = buildPrintableDocument(getState());
+  const cssHref = new URL('styles.css', location.href).href;
+  const w = window.open('', '_blank');
+  if (!w) { alert('Please allow pop-ups to print.'); return; }
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Kitchen Map</title><link rel="stylesheet" href="' + cssHref + '"></head><body class="printing">' + doc + '</body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(() => { try { w.print(); } catch (e) {} }, 500);
+});
 
 wireDataMenu({ getState, setState });
 render();

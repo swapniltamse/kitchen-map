@@ -22,6 +22,9 @@
     <div class="brand">Kitchen <span>Map</span></div>
     <div class="topbar-actions">
       <button class="ctl primary" id="mode-btn">Edit my kitchen</button>
+      <button class="ctl" id="cook-btn" title="Big, calm view for the counter phone">Cook mode</button>
+      <button class="ctl" id="focus-btn" title="Show one cabinet at a time">Focus</button>
+      <button class="ctl" id="print-btn" title="Print a map and shelf labels">Print</button>
       <button class="ctl" id="data-btn">Data</button>
       <div class="ctl-group" role="group" aria-label="Text size">
         <button class="ctl" id="text-smaller" title="Smaller text">A&minus;</button>
@@ -42,6 +45,10 @@
       <button class="menu-item" id="import-btn" type="button">Import a backup file</button>
       <button class="menu-item" id="download-btn" type="button">Download my kitchen as a website</button>
       <button class="menu-item" id="example-btn" type="button">Load the example kitchen</button>
+      <div class="template-block">
+        <p class="menu-label">Or start from a template</p>
+        <div id="template-menu"></div>
+      </div>
       <button class="menu-item danger" id="reset-btn" type="button">Start over (delete everything)</button>
       <input type="file" id="import-file" accept="application/json" hidden />
       <button class="menu-close" value="close">Close</button>

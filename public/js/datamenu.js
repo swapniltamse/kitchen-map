@@ -2,6 +2,7 @@
 import { exportBundle, importBundle } from './model.js';
 import { allImagesAsDataUrls, dataUrlToBlob, putImage, saveKitchen, resetAll } from './store.js';
 import { generateSite } from './sitegen.js';
+import { listTemplates, getTemplate } from './templates.js';
 
 export function wireDataMenu({ getState, setState }) {
   const dialog = document.getElementById('data-dialog');
@@ -50,6 +51,18 @@ export function wireDataMenu({ getState, setState }) {
     await resetAll();
     location.reload();
   });
+
+  // Starter templates: begin from a prefilled kitchen instead of blank.
+  const tmenu = document.getElementById('template-menu');
+  if (tmenu) {
+    tmenu.innerHTML = listTemplates().map((t) =>
+      `<button class="menu-item template-choice" type="button" data-tpl="${t.id}"><strong>${t.name}</strong><span class="muted">${t.description}</span></button>`).join('');
+    tmenu.querySelectorAll('[data-tpl]').forEach((b) => b.addEventListener('click', () => {
+      if (getState().kitchen.walls.length && !confirm('Replace the current kitchen with this template?')) return;
+      const t = getTemplate(b.getAttribute('data-tpl'));
+      saveKitchen(t); setState(t); dialog.close();
+    }));
+  }
 }
 
 // Build a self-initializing inline viewer for the downloaded site: fetch viewer.js
@@ -66,6 +79,9 @@ async function buildEmbeddedViewer() {
   var IMAGES = data.images || {};
   function getImageUrl(id){ return Promise.resolve(IMAGES[id] || null); }
   var smart = {}; // downloaded offline site uses keyword search only; smart stays off
+  var readahead = { isSupported: function(){ return false; }, speak: function(){}, cancel: function(){} };
+  var recents = { add: function(l){ return l || []; }, pin: function(l){ return l; }, unpin: function(l){ return l; }, ordered: function(l){ return l || []; } };
+  function formatResultSentence(){ return ''; }
   ${strip(search)}
   ${strip(viewer)}
   renderViewer(document.getElementById('app'), data);

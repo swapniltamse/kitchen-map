@@ -148,3 +148,73 @@ dialog::backdrop { background: rgba(28,25,23,.45); }
   .topbar { padding: 9px 14px; }
   .hot-name { opacity: 1; }
 }
+
+/* ---------- Recent + pinned search chips ---------- */
+.recents-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 2px 0; }
+.recents-chip { display: inline-flex; align-items: center; background: var(--paper-2); border: 1px solid var(--line-strong); border-radius: 100px; overflow: hidden; }
+.recents-chip.pinned { border-color: var(--accent-soft); }
+.chip-term { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--ink-soft); background: transparent; border: none; padding: 6px 4px 6px 12px; cursor: pointer; }
+.chip-term:hover { color: var(--ink); }
+.chip-pin { background: transparent; border: none; color: var(--ink-faint); cursor: pointer; font-size: 13px; padding: 6px 10px 6px 4px; }
+.recents-chip.pinned .chip-pin { color: var(--accent); }
+
+/* ---------- Read-aloud speaker button in results ---------- */
+#results li { display: flex; align-items: center; gap: 8px; }
+#results .res-link { flex: 1; }
+.res-speak { flex-shrink: 0; background: transparent; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--accent); font-size: 15px; padding: 7px 10px; cursor: pointer; line-height: 1; }
+.res-speak:hover { border-color: var(--accent); }
+
+/* ---------- Focus mode (one cabinet at a time) ---------- */
+html[data-focus="on"] #cards .card-head { cursor: pointer; display: flex; align-items: center; gap: 8px; }
+html[data-focus="on"] #cards .card-head::after { content: '\25B8'; margin-left: auto; color: var(--accent); transition: transform .15s; }
+html[data-focus="on"] #cards .card:not(.collapsed) .card-head::after { transform: rotate(90deg); }
+.card.collapsed .card-body { display: none; }
+
+/* ---------- Starter templates in the Data menu ---------- */
+.template-block { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
+.menu-label { font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 8px; }
+#template-menu { display: flex; flex-direction: column; gap: 8px; }
+.template-choice { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left; }
+.template-choice .muted { font-weight: 400; font-size: 13px; }
+
+/* ---------- Bulk add (editor) ---------- */
+.bulk-add-form { margin: 10px 0 4px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--paper-2); }
+.bulk-add-form textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); resize: vertical; }
+.ba-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.ba-row select { flex: 1; min-width: 140px; font: inherit; padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
+
+/* ---------- Cook mode (kiosk view for the counter phone) ---------- */
+body.cook #mode-btn, body.cook #focus-btn, body.cook #print-btn, body.cook #data-btn, body.cook #legible-btn { display: none; }
+body.cook .hero .lede, body.cook .smart-toggle, body.cook .smart-status, body.cook #walls figcaption { display: none; }
+body.cook .hero h1 { font-size: clamp(34px, 7vw, 52px); }
+body.cook #find { font-size: 24px; padding: 18px 20px; }
+body.cook .mic-btn { width: 60px; height: 60px; font-size: 26px; }
+body.cook #results li { padding: 4px 0; }
+body.cook #results .res-link { font-size: 20px; padding: 14px; }
+body.cook .res-speak { font-size: 20px; padding: 12px 14px; }
+body.cook .card h2 { font-size: 23px; }
+body.cook .card li { font-size: 19px; margin-bottom: 10px; }
+body.cook .hot-badge { font-size: 15px; width: 30px; height: 30px; }
+body.cook .recents-chip { font-size: 15px; }
+
+/* ---------- Print: where-everything-lives sheet + shelf labels ---------- */
+.print-root { display: none; }
+.printing { background: #fff; color: #111; font-family: var(--reading); margin: 0; }
+.printing .print-root { display: block; padding: 24px; }
+.print-summary h1 { font-family: var(--display); font-size: 26px; margin: 0 0 2px; }
+.print-summary .p-sub { color: #555; margin: 0 0 18px; font-style: italic; }
+.print-summary .p-wall { margin: 0 0 16px; break-inside: avoid; }
+.print-summary .p-wall h2 { font-family: var(--display); font-size: 18px; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin: 0 0 8px; }
+.print-summary .p-cab { margin: 0 0 8px; }
+.print-summary .p-cab h3 { font-size: 15px; margin: 0 0 2px; }
+.print-summary .p-cab p { margin: 0 0 2px; font-size: 14px; }
+.print-summary .p-badge, .p-label-badge { display: inline-block; min-width: 20px; text-align: center; background: #333; color: #fff; border-radius: 5px; padding: 0 6px; margin-right: 6px; font-family: var(--mono); font-size: 12px; }
+.print-summary .p-note { color: #666; font-style: italic; }
+.p-label-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+.p-label { border: 1px dashed #888; border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 8px; break-inside: avoid; }
+.p-label-name { font-family: var(--display); font-weight: 600; font-size: 16px; }
+.p-label-wall { margin-left: auto; color: #777; font-size: 12px; }
+@media print {
+  .p-pagebreak { page-break-after: always; }
+  .p-label { border-color: #444; }
+}

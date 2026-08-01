@@ -5,6 +5,7 @@
 import { addWall, addHotspot, updateHotspot, removeHotspot, removeWall } from './model.js';
 import { putImage, getImageUrl } from './store.js';
 import { rectToPercent, clampPercent } from './geom.js';
+import { parseItems } from './bulkadd.js';
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 let _imgSeq = 0;
@@ -73,7 +74,16 @@ async function renderWallEditor(wall, getState, setState) {
       ${url ? `<img src="${url}" alt="${esc(wall.label)}" draggable="false" />` : ''}
     </div>
     <div class="wall-tools"><button class="btn add-cabinet" type="button">+ Add a cabinet</button>
+      <button class="btn bulk-add-btn" type="button">Bulk add items</button>
       <span class="muted wall-tools-hint">or drag on the photo to draw a box</span></div>
+    <div class="bulk-add-form" hidden>
+      <textarea class="ba-text" rows="4" placeholder="Paste items, one per line"></textarea>
+      <div class="ba-row">
+        <select class="ba-target" aria-label="Add to cabinet"></select>
+        <button class="btn ba-go" type="button">Add items</button>
+        <button class="btn ba-cancel" type="button">Cancel</button>
+      </div>
+    </div>
     <div class="edit-panels"></div>`;
 
   const frame = box.querySelector('.editor-frame');
@@ -83,6 +93,35 @@ async function renderWallEditor(wall, getState, setState) {
     const { kitchen, hotspot } = addHotspot(getState(), wall.id, { x: 35, y: 35, w: 30, h: 25 });
     pendingFocus = hotspot.id;
     setState(kitchen);
+  });
+
+  // Bulk add: paste a list and drop it into a cabinet (existing or a new one).
+  const baForm = box.querySelector('.bulk-add-form');
+  const baTarget = box.querySelector('.ba-target');
+  box.querySelector('.bulk-add-btn').addEventListener('click', () => {
+    const w = getState().kitchen.walls.find((x) => x.id === wall.id);
+    const opts = (w ? w.hotspots : []).map((h) => `<option value="${esc(h.id)}">${esc(h.name || ('Cabinet ' + h.badge))}</option>`).join('');
+    baTarget.innerHTML = opts + '<option value="__new__">+ New cabinet</option>';
+    baForm.hidden = !baForm.hidden;
+    if (!baForm.hidden) box.querySelector('.ba-text').focus();
+  });
+  box.querySelector('.ba-cancel').addEventListener('click', () => { baForm.hidden = true; });
+  box.querySelector('.ba-go').addEventListener('click', () => {
+    const items = parseItems(box.querySelector('.ba-text').value);
+    if (!items.length) { baForm.hidden = true; return; }
+    let s = getState();
+    let targetId = baTarget.value;
+    if (targetId === '__new__') {
+      const r = addHotspot(s, wall.id, { x: 35, y: 35, w: 30, h: 25 });
+      s = r.kitchen; targetId = r.hotspot.id;
+    }
+    const w = s.kitchen.walls.find((x) => x.id === wall.id);
+    const hs = w && w.hotspots.find((h) => h.id === targetId);
+    const existing = (hs && hs.lives) || [];
+    const seen = new Set(existing.map((x) => String(typeof x === 'object' ? x.name : x).toLowerCase()));
+    const merged = existing.slice();
+    for (const it of items) { if (!seen.has(it.toLowerCase())) { merged.push(it); seen.add(it.toLowerCase()); } }
+    setState(updateHotspot(s, wall.id, targetId, { lives: merged }));
   });
 
   // Wall label persists quietly so typing is not interrupted by a re-render.
